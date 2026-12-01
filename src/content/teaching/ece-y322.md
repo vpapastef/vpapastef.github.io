@@ -108,6 +108,9 @@ lectures:
   - n: 10
     title: "Μέγιστη Πιθανοφάνεια"
     titleEn: "Maximum Likelihood"
+    file: "lecture-10.pdf"
+    exercises: "exercises-10.pdf"
+    summary: "summary-10.pdf"
   - n: 11
     title: "Διαστήματα Εμπιστοσύνης"
     titleEn: "Confidence Intervals"
