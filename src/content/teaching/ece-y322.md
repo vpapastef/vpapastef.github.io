@@ -127,4 +127,7 @@ exams:
   - n: 1
     paper: "exams/example-exam-01.pdf"
     solutions: "exams/example-exam-01-solutions.pdf"
+  - n: 2
+    paper: "exams/example-exam-02.pdf"
+    solutions: "exams/example-exam-02-solutions.pdf"
 ---
