@@ -114,6 +114,9 @@ lectures:
   - n: 11
     title: "Διαστήματα Εμπιστοσύνης"
     titleEn: "Confidence Intervals"
+    file: "lecture-11.pdf"
+    exercises: "exercises-11.pdf"
+    summary: "summary-11.pdf"
   - n: 12
     title: "Έλεγχοι Υποθέσεων"
     titleEn: "Hypothesis Tests"
