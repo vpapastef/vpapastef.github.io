@@ -120,6 +120,8 @@ lectures:
   - n: 12
     title: "Έλεγχοι Υποθέσεων"
     titleEn: "Hypothesis Tests"
+    file: "lecture-12.pdf"
+    exercises: "exercises-12.pdf"
   - n: 13
     title: "Γραμμική Παλινδρόμηση"
     titleEn: "Linear Regression"
