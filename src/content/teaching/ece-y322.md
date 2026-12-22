@@ -122,10 +122,13 @@ lectures:
     titleEn: "Hypothesis Tests"
     file: "lecture-12.pdf"
     exercises: "exercises-12.pdf"
+    summary: "summary-12.pdf"
   - n: 13
     title: "Γραμμική Παλινδρόμηση"
     titleEn: "Linear Regression"
     file: "lecture-13.pdf"
+    exercises: "exercises-13.pdf"
+    summary: "summary-13.pdf"
 exams:
   - n: 1
     paper: "exams/example-exam-01.pdf"
