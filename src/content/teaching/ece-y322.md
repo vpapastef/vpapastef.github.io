@@ -125,6 +125,7 @@ lectures:
   - n: 13
     title: "Γραμμική Παλινδρόμηση"
     titleEn: "Linear Regression"
+    file: "lecture-13.pdf"
 exams:
   - n: 1
     paper: "exams/example-exam-01.pdf"
