@@ -34,6 +34,15 @@ export interface Book {
 
 export const journalArticles: Paper[] = [
   {
+    authors: [ME, 'Kotsiantis, S.'],
+    year: 2026,
+    title: 'Foundation-model choice and analyst-triage stability in concept-based anomaly detection',
+    venue: 'Digital Engineering',
+    details: '100157',
+    doi: '10.1016/j.dte.2026.100157',
+    sjr: '21101331989',
+  },
+  {
     authors: [ME, 'Linardatos, P.', 'Kotsiantis, S.'],
     year: 2025,
     title: 'Combining normalizing flows with decision trees for interpretable unsupervised outlier detection',
