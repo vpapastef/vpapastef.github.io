@@ -2,19 +2,19 @@
 interface Props {
   title: string;
   description: string;
-  category: string;
+  badge: string;
   tech: string[];
   slug: string;
   year?: number | string;
 }
 
-const { title, description, category, tech, slug, year } = Astro.props;
+const { title, description, badge, tech, slug, year } = Astro.props;
 ---
 
 <a href={`/projects/${slug}/`} class="group block rounded-lg border border-gray-200 p-5 transition-colors hover:border-gray-300 dark:border-gray-800 dark:hover:border-gray-700">
   <div class="mb-2 flex items-center gap-2">
     <span class="inline-block rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-      {category === 'data-ml' ? 'Data / ML' : 'Software'}
+      {badge}
     </span>
     {year && (
       <span class="text-xs text-gray-500 dark:text-gray-400">

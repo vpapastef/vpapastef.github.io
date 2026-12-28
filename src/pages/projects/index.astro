@@ -6,10 +6,26 @@ import { getCollection } from 'astro:content';
 const allProjects = await getCollection('projects');
 const projects = allProjects.sort((a, b) => b.data.sortOrder - a.data.sortOrder);
 
+// What a visitor actually wants to know is whether there is something to run.
+// That is already in the data, so derive it instead of hand-setting a category:
+// a standalone tool stays 'software', a paper with a repo is 'code', and a
+// paper without one (so far, only the two surveys) is 'review'. A pill is shown
+// only when something uses it, so none of them can filter to nothing.
+const kindOf = (d: { category: string; github?: string }) =>
+  d.category === 'software' ? 'software' : d.github ? 'code' : 'review';
+
+const LABELS: Record<string, string> = {
+  software: 'Software',
+  code: 'With code',
+  review: 'Review',
+};
+
+const present = new Set(projects.map((p) => kindOf(p.data)));
 const categories = [
   { value: 'all', label: 'All' },
-  { value: 'data-ml', label: 'Data / ML' },
-  { value: 'software', label: 'Software' },
+  ...['code', 'review', 'software']
+    .filter((k) => present.has(k))
+    .map((k) => ({ value: k, label: LABELS[k] })),
 ];
 ---
 
@@ -39,11 +55,11 @@ const categories = [
 
   <div class="mt-10 grid gap-4 sm:grid-cols-2" id="project-grid">
     {projects.map((project) => (
-      <div data-category={project.data.category} class="project-item">
+      <div data-category={kindOf(project.data)} class="project-item">
         <ProjectCard
           title={project.data.title}
           description={project.data.description}
-          category={project.data.category}
+          badge={LABELS[kindOf(project.data)]}
           tech={project.data.tech}
           slug={project.id}
           year={project.data.year}

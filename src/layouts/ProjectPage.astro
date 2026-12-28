@@ -14,6 +14,10 @@ interface Props {
 }
 
 const { title, description, category, tech = [], github, live, paper, venue, year } = Astro.props;
+
+// same rule as the projects index: a standalone tool is Software, a paper with a
+// repository is With code, one without is a Review.
+const badge = category === 'software' ? 'Software' : github ? 'With code' : 'Review';
 ---
 
 <BaseLayout title={title} description={description}>
@@ -21,7 +25,7 @@ const { title, description, category, tech = [], github, live, paper, venue, yea
     <header class="mb-8 not-prose">
       <div class="mb-2 flex items-center gap-3">
         <span class="inline-block rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-          {category === 'data-ml' ? 'Data / ML' : 'Software'}
+          {badge}
         </span>
         {year && (
           <span class="text-sm text-gray-500 dark:text-gray-400">
