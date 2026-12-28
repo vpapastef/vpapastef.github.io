@@ -6,11 +6,11 @@ import { getCollection } from 'astro:content';
 const allProjects = await getCollection('projects');
 const projects = allProjects.sort((a, b) => b.data.sortOrder - a.data.sortOrder);
 
-// What a visitor actually wants to know is whether there is something to run.
-// That is already in the data, so derive it instead of hand-setting a category:
-// a standalone tool stays 'software', a paper with a repo is 'code', and a
-// paper without one (so far, only the two surveys) is 'review'. A pill is shown
-// only when something uses it, so none of them can filter to nothing.
+// What a visitor wants to know first is whether there is something to run, and
+// that is already in the data, so derive it rather than hand-setting a category:
+// a standalone tool stays 'software', a paper with a repository is 'code', and
+// one without is a 'review'. A pill renders only when something uses it, so none
+// of them can filter to nothing.
 const kindOf = (d: { category: string; github?: string }) =>
   d.category === 'software' ? 'software' : d.github ? 'code' : 'review';
 
@@ -27,6 +27,24 @@ const categories = [
     .filter((k) => present.has(k))
     .map((k) => ({ value: k, label: LABELS[k] })),
 ];
+
+// Topic pills, commonest first so the recurring themes lead. Only topics shared
+// by at least two projects become filters: a pill that yields a single card is
+// not a filter, and all nineteen of them would wall off the page. Cards still
+// show every topic they have.
+const counts = new Map<string, number>();
+for (const p of projects) {
+  for (const t of p.data.topics) counts.set(t, (counts.get(t) ?? 0) + 1);
+}
+const topics = [...counts.entries()]
+  .filter(([, n]) => n > 1)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([t]) => t);
+
+const PILL = 'rounded-full px-3 py-1 text-xs font-medium transition-colors';
+const ON = 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900';
+const OFF = 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700';
+const TOPIC_OFF = 'border border-gray-200 text-gray-600 hover:border-gray-400 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-500';
 ---
 
 <BaseLayout title="Projects" description="Selected projects in data science, machine learning, and software engineering.">
@@ -37,30 +55,39 @@ const categories = [
     Selected projects in data science, machine learning, and software engineering.
   </p>
 
-  <div class="mt-6 flex gap-2" id="project-filters">
+  <div class="mt-6 flex flex-wrap gap-2" id="project-filters">
     {categories.map((cat) => (
-      <button
-        data-category={cat.value}
-        class:list={[
-          'filter-btn rounded-full px-3 py-1 text-xs font-medium transition-colors',
-          cat.value === 'all'
-            ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
-            : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700',
-        ]}
-      >
+      <button data-category={cat.value} class:list={['filter-btn', PILL, cat.value === 'all' ? ON : OFF]}>
         {cat.label}
       </button>
     ))}
   </div>
 
+  {topics.length > 0 && (
+    <div class="mt-3 flex flex-wrap gap-2" id="topic-filters">
+      {topics.map((t) => (
+        <button data-topic={t} class:list={['topic-btn', PILL, TOPIC_OFF]}>{t}</button>
+      ))}
+    </div>
+  )}
+
+  <p class="mt-4 text-sm text-gray-500 dark:text-gray-400" id="project-empty" hidden>
+    Nothing matches both filters.
+  </p>
+
   <div class="mt-10 grid gap-4 sm:grid-cols-2" id="project-grid">
     {projects.map((project) => (
-      <div data-category={kindOf(project.data)} class="project-item">
+      <div
+        data-category={kindOf(project.data)}
+        data-topics={project.data.topics.join('|')}
+        class="project-item"
+      >
         <ProjectCard
           title={project.data.title}
           description={project.data.description}
           badge={LABELS[kindOf(project.data)]}
           tech={project.data.tech}
+          topics={project.data.topics}
           slug={project.id}
           year={project.data.year}
         />
@@ -70,26 +97,51 @@ const categories = [
 </BaseLayout>
 
 <script>
-  const buttons = document.querySelectorAll('.filter-btn');
-  const items = document.querySelectorAll('.project-item');
+  const PILL = 'rounded-full px-3 py-1 text-xs font-medium transition-colors';
+  const ON = 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900';
+  const OFF = 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700';
+  const TOPIC_OFF = 'border border-gray-200 text-gray-600 hover:border-gray-400 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-500';
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const category = (btn as HTMLElement).dataset.category;
+  const catButtons = Array.from(document.querySelectorAll<HTMLElement>('.filter-btn'));
+  const topicButtons = Array.from(document.querySelectorAll<HTMLElement>('.topic-btn'));
+  const items = Array.from(document.querySelectorAll<HTMLElement>('.project-item'));
+  const empty = document.getElementById('project-empty');
 
-      buttons.forEach((b) => {
-        b.className = 'filter-btn rounded-full px-3 py-1 text-xs font-medium transition-colors bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700';
-      });
-      btn.className = 'filter-btn rounded-full px-3 py-1 text-xs font-medium transition-colors bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900';
+  let category = 'all';
+  let topic: string | null = null;
 
-      items.forEach((item) => {
-        const el = item as HTMLElement;
-        if (category === 'all' || el.dataset.category === category) {
-          el.style.display = '';
-        } else {
-          el.style.display = 'none';
-        }
-      });
+  function apply() {
+    catButtons.forEach((b) => {
+      b.className = ['filter-btn', PILL, b.dataset.category === category ? ON : OFF].join(' ');
     });
-  });
+    topicButtons.forEach((b) => {
+      b.className = ['topic-btn', PILL, b.dataset.topic === topic ? ON : TOPIC_OFF].join(' ');
+    });
+
+    let shown = 0;
+    items.forEach((el) => {
+      const tops = (el.dataset.topics ?? '').split('|').filter(Boolean);
+      const ok = (category === 'all' || el.dataset.category === category) && (!topic || tops.includes(topic));
+      el.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    if (empty) empty.hidden = shown > 0;
+  }
+
+  catButtons.forEach((b) =>
+    b.addEventListener('click', () => {
+      category = b.dataset.category ?? 'all';
+      apply();
+    })
+  );
+
+  // clicking the active topic clears it, so the row doubles as its own reset
+  topicButtons.forEach((b) =>
+    b.addEventListener('click', () => {
+      topic = b.dataset.topic === topic ? null : (b.dataset.topic ?? null);
+      apply();
+    })
+  );
+
+  apply();
 </script>

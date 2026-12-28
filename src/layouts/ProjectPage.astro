@@ -6,6 +6,7 @@ interface Props {
   description: string;
   category: string;
   tech?: string[];
+  topics?: string[];
   github?: string;
   live?: string;
   paper?: string;
@@ -13,7 +14,7 @@ interface Props {
   year?: number | string;
 }
 
-const { title, description, category, tech = [], github, live, paper, venue, year } = Astro.props;
+const { title, description, category, tech = [], topics = [], github, live, paper, venue, year } = Astro.props;
 
 // same rule as the projects index: a standalone tool is Software, a paper with a
 // repository is With code, one without is a Review.
@@ -42,6 +43,14 @@ const badge = category === 'software' ? 'Software' : github ? 'With code' : 'Rev
         </p>
       )}
       <p class="mt-2 text-lg text-gray-600 dark:text-gray-400">{description}</p>
+
+      {topics.length > 0 && (
+        <div class="mt-3 flex flex-wrap gap-x-3 gap-y-1">
+          {topics.map((t) => (
+            <span class="text-sm text-gray-500 dark:text-gray-400">{t}</span>
+          ))}
+        </div>
+      )}
 
       {tech.length > 0 && (
         <div class="mt-4 flex flex-wrap gap-2">

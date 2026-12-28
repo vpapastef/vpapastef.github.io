@@ -8,6 +8,7 @@ const projects = defineCollection({
     description: z.string(),
     category: z.enum(['data-ml', 'software']),
     tech: z.array(z.string()).default([]),
+    topics: z.array(z.string()).default([]),
     github: z.string().url().optional(),
     live: z.string().url().optional(),
     paper: z.string().url().optional(),
