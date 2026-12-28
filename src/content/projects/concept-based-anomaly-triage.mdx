@@ -1,0 +1,22 @@
+---
+title: "Foundation-Model Choice and Analyst-Triage Stability in Concept-Based Anomaly Detection"
+description: "Swapping one foundation model for another changes which concept an analyst is sent to investigate, making model choice a decision risk rather than an implementation detail."
+category: "data-ml"
+tech: ["Python", "SHAP", "PyOD", "scikit-learn", "pandas", "Groq"]
+github: "https://github.com/vpapastef/TRIAD"
+paper: "https://doi.org/10.1016/j.dte.2026.100157"
+venue: "Digital Engineering"
+year: 2026
+featured: true
+sortOrder: 110
+---
+
+## Overview
+
+Concept-based anomaly detection asks a language model to group raw features into human-readable concepts, then explains each flagged point in terms of those concepts. The appeal is that an analyst sees "unusual billing pattern" rather than a list of column names. But the concepts come from a model, and models are interchangeable in principle.
+
+This paper asks what happens when you swap one. Across 25 tabular benchmarks from ADBench, five open-weight foundation models and five seeds each, it measures how far the resulting partitions diverge, and more to the point, how often the *top-ranked* concept, the one an analyst would actually investigate first, differs between models. Separating cross-model disagreement from seed noise isolates the part attributable to model choice alone.
+
+The finding is that foundation-model choice is a decision risk: it changes the triage an analyst receives, not just the wording of the explanation.
+
+The companion repository ships the benchmarks, the generated concept partitions for every (dataset, model, seed) cell, and the analysis scripts behind each number in the manuscript, plus a closed-weight audit with Gemini 2.5 Flash and a detector-robustness check with OCSVM and ECOD.
